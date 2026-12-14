@@ -4,8 +4,8 @@ Official [Agent Skills](https://agentskills.io) from Jaspers, for AI coding agen
 
 | Skill | For |
 | --- | --- |
-| [jaspers-screener](skills/jaspers-screener/SKILL.md) | Screening US public companies and reading their SEC filings against criteria through the Jaspers Screener MCP server (`https://s.jsprai.com/mcp`). |
-| [jaspers-research](skills/jaspers-research/SKILL.md) | Searching and reading one company's SEC filings, the filing database, and verified citations through the Jaspers Research MCP server (`https://analyst-api.jsprai.com/mcp/open`). |
+| [jaspers-screener](skills/jaspers-screener/SKILL.md) | Screening US public companies and reading their SEC filings and earnings transcripts against criteria through the Jaspers Screener MCP server (`https://screener-api.jsprai.com/mcp`). |
+| [jaspers-research](skills/jaspers-research/SKILL.md) | Running institutional equity and credit research over SEC filings, XBRL fundamentals, ownership, and earnings transcripts with verified citations through the Jaspers Research MCP server (`https://research-api.jsprai.com/mcp`). |
 | [jaspers-terminal-plugin](skills/jaspers-terminal-plugin/SKILL.md) | Writing, testing, and releasing a Jaspers Terminal plugin with `@jaspers-ai/sdk`. |
 | [jaspers-terminal-skill](skills/jaspers-terminal-skill/SKILL.md) | Writing a skill for Jaspers Terminal. |
 
@@ -19,7 +19,7 @@ The same skills are published with SHA-256 digests at https://jsprai.com/.well-k
 
 ## As an Agent Plugin
 
-`plugin.json` and `mcp.json` make this repository an [Agent Plugin](https://agent-plugins.org/): a client that reads the manifest gets the skills under `skills/` and the two Jaspers MCP servers, `https://s.jsprai.com/mcp` and `https://analyst-api.jsprai.com/mcp/open` (OAuth 2.0 sign-in with a Jaspers account; see https://jsprai.com/auth.md). Contributors and coding agents: read [AGENTS.md](AGENTS.md).
+`plugin.json` and `mcp.json` make this repository an [Agent Plugin](https://agent-plugins.org/): a client that reads the manifest gets the skills under `skills/` and the two Jaspers MCP servers, `https://screener-api.jsprai.com/mcp` and `https://research-api.jsprai.com/mcp` (OAuth 2.0 sign-in with a Jaspers account; see https://jsprai.com/auth.md). Contributors and coding agents: read [AGENTS.md](AGENTS.md).
 
 ## About Jaspers
 

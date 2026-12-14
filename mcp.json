@@ -3,11 +3,11 @@
   "mcpServers": {
     "jaspers-screener": {
       "type": "streamable-http",
-      "url": "https://s.jsprai.com/mcp"
+      "url": "https://screener-api.jsprai.com/mcp"
     },
     "jaspers-research": {
       "type": "streamable-http",
-      "url": "https://analyst-api.jsprai.com/mcp/open"
+      "url": "https://research-api.jsprai.com/mcp"
     }
   }
 }

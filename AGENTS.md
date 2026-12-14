@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository, and for agents tha
 
 ## What this repository is
 
-The official [Agent Skills](https://agentskills.io) from Jaspers, one folder per skill under `skills/`, each with a `SKILL.md`: YAML frontmatter (`name`, `description`, `license`, `metadata`) and the instructions as Markdown. `plugin.json` and `mcp.json` make the repository an [Agent Plugin](https://agent-plugins.org/specification): the skills plus the two Jaspers MCP servers, `https://s.jsprai.com/mcp` and `https://analyst-api.jsprai.com/mcp/open`, both behind OAuth 2.0 sign-in with a Jaspers account.
+The official [Agent Skills](https://agentskills.io) from Jaspers, one folder per skill under `skills/`, each with a `SKILL.md`: YAML frontmatter (`name`, `description`, `license`, `metadata`) and the instructions as Markdown. `plugin.json` and `mcp.json` make the repository an [Agent Plugin](https://agent-plugins.org/specification): the skills plus the two Jaspers MCP servers, `https://screener-api.jsprai.com/mcp` and `https://research-api.jsprai.com/mcp`, both behind OAuth 2.0 sign-in with a Jaspers account.
 
 jsprai.com serves the same skills with SHA-256 digests at `https://jsprai.com/.well-known/agent-skills/index.json`, from a git submodule of this repository, so a change here reaches the website only when that submodule is bumped and the site rebuilt.
 
@@ -12,7 +12,7 @@ jsprai.com serves the same skills with SHA-256 digests at `https://jsprai.com/.w
 
 - Install: `npx skills add JaspersAI/skills` (all of them, or `--skill <name>`).
 - Before using the Screener or Research skill, read `https://jsprai.com/agents.md` and `https://jsprai.com/auth.md`: endpoints, the OAuth flow, tool workflow, conventions, and limits. The servers' live `tools/list` is authoritative over any tool list written here.
-- Both MCP servers need a signed-in Jaspers account with the matching subscription; without it every tool is listed and every call answers that a subscription is needed. Do not loop on that answer; tell the user.
+- Both MCP servers need a signed-in Jaspers account with the matching entitlement; without it, requests return HTTP `403`. Do not loop on that answer; tell the user.
 
 ## Editing a skill
 
