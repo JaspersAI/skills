@@ -1,46 +1,48 @@
 ---
 name: jaspers-screener
-description: Screen US public companies and read their SEC filings against criteria with the Jaspers Screener MCP server at https://s.jsprai.com/mcp. Use when asked to find US companies by fundamentals, valuation, index membership, institutional (13F) or insider ownership, to look up one company's figures and holders, or to test yes/no criteria against 10-K and 10-Q filings with verified, cited quotes.
+description: Screen US public companies on SEC XBRL fundamentals, 13F institutional holdings, insider trades, 13D/G ownership, and qualitative filing or transcript criteria with the Jaspers Screener MCP server at https://screener-api.jsprai.com/mcp. Use when asked to find US SEC registrants matching quantitative or qualitative criteria, inspect funnel steps, diff screen revisions, or verify loc:v1 SEC citations.
 license: MIT
 metadata:
   author: Jaspers
-  version: 1.0.0
+  version: 2.0.0
   homepage: https://jsprai.com/agents.md
 ---
 
 # Jaspers Screener
 
-A hosted MCP server over about 7,100 US SEC registrants (companies that file 10-K and 10-Q): latest-fiscal-year fundamentals and valuation, technicals, index membership, 13F institutional holders, insider trades from Forms 3, 4 and 5, and each company's newest 10-K and 10-Q. It screens by numbers, then reads the survivors' filings against criteria written in words and answers with quotes verified against the filing text.
+A hosted MCP server (`jaspers-screener`) over US SEC registrants on Research Core: XBRL financial statement fundamentals, 13F institutional holdings, insider transactions from Forms 3, 4 and 5, 13D/G beneficial ownership, SEC filings (10-K, 10-Q, 8-K, DEF 14A), and earnings call transcripts. The Screening Guide turns a plain-English request into a multi-step quantitative and qualitative plan, runs it, reuses unchanged parent steps across edits, and attaches verifiable `loc:v1:` citations.
 
-Not for: trade execution, companies outside the US SEC universe, tick-level data, or investment advice.
+Not for: trade execution, companies outside the US SEC registrant universe, live tick-level market data, or investment advice.
 
 ## Connect
 
-- Endpoint: `https://s.jsprai.com/mcp`, MCP Streamable HTTP.
-- Auth: OAuth 2.0 bearer token with scope `mcp`. An unauthenticated request answers `401` with `WWW-Authenticate: Bearer ... resource_metadata="https://s.jsprai.com/.well-known/oauth-protected-resource/mcp"`.
-- The protected resource metadata names the authorization server `https://account.jsprai.com`. Its metadata is at `https://account.jsprai.com/.well-known/oauth-authorization-server`: authorization code grant with PKCE `S256`, refresh tokens, public clients, dynamic client registration at `/oauth/register`, and client ID metadata documents (`client_id_metadata_document_supported: true`).
-- Send `Authorization: Bearer <access_token>` on every request. A Jaspers account is created on first sign-in. Use is metered; without an entitlement every tool is listed but answers `NEEDS_SUBSCRIPTION`. Point the user to https://account.jsprai.com/auth/account in that case.
+- Endpoint: `https://screener-api.jsprai.com/mcp`, MCP Streamable HTTP.
+- Auth: OAuth 2.0 bearer token with scope `mcp`. An unauthenticated request answers `401` with `WWW-Authenticate: Bearer ... resource_metadata="https://screener-api.jsprai.com/.well-known/oauth-protected-resource/mcp"`.
+- Protected resource metadata names the authorization server `https://account.jsprai.com`. Its RFC 8414 metadata is at `https://account.jsprai.com/.well-known/oauth-authorization-server`: authorization code grant with PKCE `S256`, refresh tokens, public clients, dynamic client registration at `/oauth/register`, and client ID metadata documents (`client_id_metadata_document_supported: true`).
+- Send `Authorization: Bearer <access_token>` on every request. A Jaspers account is created on first sign-in. Accounts without an active Screener entitlement receive HTTP `403`; point the user to https://account.jsprai.com/auth/account.
 
 ## Tools
 
-`get_guide`, `get_company`, `screen_companies`, `start_qualitative_screen`, `get_qualitative_screen`, `read_evidence`, `start_options_screen`, `get_options_screen`, `follow_run`, `cancel_run`. The live `tools/list` is authoritative; read each tool's description before calling it.
+`screen_guide`, `screen_view`, `screen_session`, `screen_events`, `screen_run_status`, `screen_results`, `screen_inspect_step`, `screen_edit`, `screen_run`, `screen_cancel`, `screen_retry`, `screen_citation`, `screen_skills`. The live `tools/list` is authoritative; read each tool's description and annotations before calling it.
+
+## Interactive MCP App
+
+`screen_view(session_id, screen_run_id?, diff_against_run_id?)` is a read-only, idempotent tool bound to the MCP App resource `ui://jaspers-screener/screen-view.html` (`text/html;profile=mcp-app`). In UI-capable MCP hosts (Claude, ChatGPT, VS Code, Jaspers Terminal), calling `screen_view` opens the interactive monochrome Screener ledger with live step-funnel progress, clickable intermediate step inspection, revision diff markers, CSV export, and a side-by-side SEC source verification drawer.
 
 ## Workflow
 
-1. Call `get_guide("overview")` once before answering about coverage, freshness, or caveats, and `get_guide("screening")` before the first screen. `get_guide("fields")` explains any field.
-2. Screen with `screen_companies`. Filters apply to any field. Narrow over several calls in one session by passing back its `session_id`; `filters` is always the complete set, not a delta. Stop when the result says `qualitative_ready`: the list is small enough to read.
-3. For criteria in words, agree them with the user first, then `start_qualitative_screen`. Each criterion is a yes/no question about the company, such as "Does the company depend on a sole-source supplier?" The server reads every company's newest 10-K and 10-Q and answers pass, fail, or unclear, with verified quotes.
-4. Follow the run with `get_qualitative_screen` and a long `wait_seconds`, telling the user what comes in as it comes in. If the client shows the run in its own view, leave the view alone. `follow_run` and `cancel_run` manage a run in progress.
-5. `read_evidence` returns the quotes behind a verdict, each citing the filing on sec.gov. `get_company` gives one company's figures, holders, and insider activity.
-6. `start_options_screen` and `get_options_screen` screen listed options; that data is from Databento.
+1. Call `screen_guide(message, session_id?, guide_skill?)` to plan and run a screen (or explain an existing one). It returns immediately with `session_id` and the running `turn`.
+2. In UI-capable MCP hosts, call `screen_view(session_id)` right after `screen_guide` so the user can follow live step progress and inspect cited matches directly in the widget.
+3. In headless or CLI hosts, follow progress with `screen_events(session_id, after_seq)` or `screen_run_status(session_id, screen_run_id, wait_seconds=30)` and retrieve every cited row with `screen_results(session_id, screen_run_id, wait_seconds=30)`.
+4. To inspect who passed or was filtered out at an intermediate funnel stage, call `screen_inspect_step(session_id, screen_run_id, step_id)`.
+5. To refine filters, columns, or qualitative questions while automatically reusing unchanged parent steps, call `screen_edit(...)` and then `screen_run(session_id, revision_id)`. Pass `diff_against_run_id` to `screen_results` or `screen_view` to see added and removed tickers.
+6. Call `screen_citation(locator)` on any `loc:v1:` locator to retrieve the exact source filing or transcript passage in context. Use `screen_cancel` or `screen_retry` to control active or partial runs.
 
-## Conventions
+## Reporting
 
-- Tickers as the SEC writes them: `BRK-B`, not `BRK.B`.
-- USD in raw units. Margins, growth, and ownership are fractions: `0.25` means 25%.
-- Dates are ISO. `null` means not reported, never zero.
-- Say which period a figure is for: `fiscal_period_end` for fundamentals, `price_date` for prices, `inst_period` for holders, `trade_date` for options.
-- Sources: SEC filings for figures, Yahoo Finance for prices, Databento for options. Report only what a cited source returned; do not fill gaps from memory or elsewhere.
+- Every figure, verdict, and quote must trace to a tool result; never fill gaps from memory.
+- Preserve `null` as not reported, never zero, and state the fiscal period or filing date returned by the tool.
+- Cite verifiable `loc:v1:` locators and source filing details from `screen_citation`.
 
 ## More
 

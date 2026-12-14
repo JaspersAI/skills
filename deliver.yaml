@@ -1,0 +1,20 @@
+verify:
+  - |
+    python3 - <<'PY'
+    import json, pathlib, re
+    root = pathlib.Path('.')
+    for name in ('plugin.json', 'mcp.json'):
+        doc = json.loads((root / name).read_text(encoding='utf-8'))
+        assert isinstance(doc.get('$schema'), str) and doc['$schema'].startswith('https://'), f'{name} missing $schema'
+    skills = sorted((root / 'skills').glob('*/SKILL.md'))
+    assert skills, 'no SKILL.md files found'
+    for path in skills:
+        text = path.read_text(encoding='utf-8')
+        m = re.match(r'^---\n(.*?)\n---\n', text, re.S)
+        assert m, f'{path} missing YAML frontmatter'
+        fm = m.group(1)
+        assert re.search(rf'^name:\s*{re.escape(path.parent.name)}\s*$', fm, re.M), f'{path} name != folder'
+        dm = re.search(r'^description:\s*(.+)$', fm, re.M)
+        assert dm and 0 < len(dm.group(1).strip()) <= 1024, f'{path} invalid description'
+    print(f'Verified {len(skills)} skills and JSON manifests.')
+    PY
